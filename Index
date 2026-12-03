@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo lo que no te he dicho</title>
+  <style>
+    :root {
+      --bg: #f7f1e5;
+      --rojo: #9e2a2b;
+      --verde: #2d5a43;
+      --dorado: #c9972c;
+      --texto: #2b2623;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Georgia', serif;
+      background-color: var(--bg);
+      color: var(--texto);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .nieve {
+      position: fixed;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      z-index: 50;
+      animation: caer linear infinite;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    @keyframes caer {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+
+    #portada {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    #portada.oculta {
+      opacity: 0;
+      transform: scale(0.96);
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+    }
+
+    .titulo-principal {
+      font-size: clamp(2rem, 6vw, 3rem);
+      margin: 0 0 8px;
+      line-height: 1.15;
+    }
+
+    .subtitulo-portada {
+      font-size: 1.1rem;
+      color: #6d5f57;
+      margin-bottom: 28px;
+    }
+
+    .sobre-box {
+      width: 240px;
+      height: 165px;
+      background: linear-gradient(145deg, #fbf4e8, #efe2cf);
+      border: 3px solid var(--rojo);
+      border-radius: 14px;
+      position: relative;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 26px;
+    }
+
+    .sello {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e5be5c, var(--dorado));
+      border: 2px solid #9b6f13;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      z-index: 2;
+    }
+
+    .btn-abrir {
+      background: var(--rojo);
+      color: #fff;
+      border: none;
+      padding: 14px 26px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(158, 42, 43, 0.3);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-abrir:hover {
+      transform: translateY(-2px);
+      background: #822021;
+    }
+
+    #calendario-vista {
+      display: none;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+      text-align: center;
+    }
+
+    #calendario-vista.visible {
+      display: block;
+      animation: aparecer 0.6s ease;
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dedicatoria {
+      color: #6d5f57;
+      margin: 6px 0 20px;
+      font-size: 1rem;
+    }
+
+    .contador {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin: 0 auto 24px;
+      padding: 14px 20px;
+      background: #fffdf9;
+      border: 1px solid #e6d8c5;
+      border-radius: 16px;
+      max-width: 420px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+
+    .tiempo-item span {
+      display: block;
+      font-size: 1.6rem;
+      font-weight: bold;
+      color: var(--rojo);
+    }
+
+    .tiempo-item small {
+      font-size: 0.78rem;
+      color: #6d5f57;
+    }
+
+    .etiqueta-mes {
+      font-size: 1.25rem;
+      font-weight: bold;
+      margin: 10px 0 18px;
+      color: var(--texto);
+    }
+
+    .grid-cartas {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .grid-cartas {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+    }
+
+    .casilla {
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      border: 2px solid rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 8px;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .casilla:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 9px 18px rgba(0, 0, 0, 0.14);
+    }
+
+    .casilla.estilo-rojo {
+      background: repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,0.08) 0 8px,
+          transparent 8px 16px
+        ),
+        linear-gradient(160deg, #b33234, var(--rojo));
+      color: #fff;
+    }
+
+    .casilla.estilo-verde {
+      background: repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,0.07) 0 8px,
+          transparent 8px 16px
+        ),
+        linear-gradient(160deg, #396f54, var(--verde));
+      color: #fff;
+    }
+
+    .casilla.estilo-crema {
+      background: linear-gradient(160deg, #fffdf9, #efe4d4);
+      color: var(--texto);
+      border-color: #d8c7b0;
+    }
+
+    .casilla.estilo-extra {
+      background: linear-gradient(150deg, #e7c263, var(--dorado));
+      color: #fff;
+      grid-column: span 2;
+      aspect-ratio: auto;
+      min-height: 95px;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .puerta-arco {
+      width: 28px;
+      height: 12px;
+      border-top: 2px solid currentColor;
+      border-left: 2px solid currentColor;
+      border-right: 2px solid currentColor;
+      border-radius: 12px 12px 0 0;
+      opacity: 0.75;
+    }
+
+    .num-carta {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .sub-carta {
+      font-size: 0.72rem;
+      opacity: 0.9;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal.abierto {
+      display: flex;
+    }
+
+    .modal-caja {
+      background: #fffdf9;
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px 18px 26px;
+      position: relative;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .cerrar-modal {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #efe5d8;
+      color: var(--texto);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .modal-titulo {
+      margin: 0 0 14px;
+      color: var(--rojo);
+      font-size: 1.3rem;
+    }
+
+    .imagen-carta {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    .vacio-box {
+      padding: 28px 16px;
+      color: #6d5f57;
+    }
+
+    .vacio-icono {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <section id="portada">
+    <h1 class="titulo-principal">Todo lo que<br>no te he dicho</h1>
+    <p class="subtitulo-portada">Para Katan</p>
+
+    <div class="sobre-box">
+      <div class="sello">💌</div>
+    </div>
+
+    <button class="btn-abrir" onclick="abrirCalendario()">🎁 Toca para abrir tu regalo</button>
+  </section>
+
+  <main id="calendario-vista">
+    <h1 class="titulo-principal">Todo lo que<br>no te he dicho</h1>
+    <p class="dedicatoria">Un regalo de Ali para Katan</p>
+
+    <div class="contador" id="contador">
+      <div class="tiempo-item"><span id="dias">--</span><small>días</small></div>
+      <div class="tiempo-item"><span id="horas">--</span><small>horas</small></div>
+      <div class="tiempo-item"><span id="minutos">--</span><small>minutos</small></div>
+    </div>
+
+    <div class="etiqueta-mes">19 Meses + 1 Carta</div>
+
+    <div class="grid-cartas" id="grid-cartas"></div>
+  </main>
+
+  <div class="modal" id="modal" onclick="cerrarPorFondo(event)">
+    <div class="modal-caja">
+      <button class="cerrar-modal" onclick="cerrarModal()">&times;</button>
+      <h2 class="modal-titulo" id="modal-titulo"></h2>
+      <div id="modal-cuerpo"></div>
+    </div>
+  </div>
+
+  <script>
+    const cartas = [
+      { num: 1, etiqueta: "Mayo 2025", imagen: "carta-1.png" },
+      { num: 2, etiqueta: "Junio 2025", imagen: "carta-2.png" },
+      { num: 3, etiqueta: "Julio 2025", imagen: "carta-5.png" },
+      { num: 4, etiqueta: "Agosto 2025", imagen: "carta-6.png" },
+      { num: 5, etiqueta: "Septiembre 2025", imagen: "carta-7.png" },
+      { num: 6, etiqueta: "Mes 6", imagen: "" },
+      { num: 7, etiqueta: "Mes 7", imagen: "" },
+      { num: 8, etiqueta: "Mes 8", imagen: "" },
+      { num: 9, etiqueta: "Mes 9", imagen: "" },
+      { num: 10, etiqueta: "Mes 10", imagen: "" },
+      { num: 11, etiqueta: "Mes 11", imagen: "" },
+      { num: 12, etiqueta: "Mes 12", imagen: "" },
+      { num: 13, etiqueta: "Mes 13", imagen: "" },
+      { num: 14, etiqueta: "Mes 14", imagen: "" },
+      { num: 15, etiqueta: "Mes 15", imagen: "" },
+      { num: 16, etiqueta: "Mes 16", imagen: "" },
+      { num: 17, etiqueta: "Mes 17", imagen: "" },
+      { num: 18, etiqueta: "Mes 18", imagen: "" },
+      { num: 19, etiqueta: "Mes 19", imagen: "" },
+      { num: "✨", etiqueta: "El año que viene", imagen: "", extra: true }
+    ];
+
+    const estilos = ["estilo-rojo", "estilo-verde", "estilo-crema"];
+    const grid = document.getElementById("grid-cartas");
+
+    cartas.forEach((carta, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `casilla ${carta.extra ? "estilo-extra" : estilos[index % estilos.length]}`;
+      btn.innerHTML = carta.extra
+        ? `<span class="num-carta">${carta.num}</span><span class="sub-carta">${carta.etiqueta}</span>`
+        : `<span class="puerta-arco"></span><span class="num-carta">${carta.num}</span><span class="sub-carta">${carta.etiqueta}</span>`;
+      btn.onclick = () => abrirModal(carta);
+      grid.appendChild(btn);
+    });
+
+    function abrirCalendario() {
+      document.getElementById("portada").classList.add("oculta");
+      setTimeout(() => {
+        document.getElementById("portada").style.display = "none";
+        document.getElementById("calendario-vista").classList.add("visible");
+      }, 350);
+    }
+
+    function abrirModal(carta) {
+      document.getElementById("modal-titulo").textContent =
+        carta.extra ? carta.etiqueta : `Carta ${carta.num} · ${carta.etiqueta}`;
+
+      const cuerpo = document.getElementById("modal-cuerpo");
+      if (carta.imagen) {
+        cuerpo.innerHTML = `<img class="imagen-carta" src="${carta.imagen}" alt="${carta.etiqueta}" />`;
+      } else {
+        cuerpo.innerHTML = `
+          <div class="vacio-box">
+            <div class="vacio-icono">🧦</div>
+            <p>Todavía no hay nada aquí.</p>
+          </div>
+        `;
+      }
+
+      document.getElementById("modal").classList.add("abierto");
+    }
+
+    function cerrarModal() {
+      document.getElementById("modal").classList.remove("abierto");
+    }
+
+    function cerrarPorFondo(e) {
+      if (e.target.id === "modal") cerrarModal();
+    }
+
+    function actualizarContador() {
+      const ahora = new Date();
+      let anio = ahora.getFullYear();
+      let objetivo = new Date(anio, 11, 9, 0, 0, 0);
+      if (ahora > objetivo) {
+        objetivo = new Date(anio + 1, 11, 9, 0, 0, 0);
+      }
+
+      const diff = Math.max(0, objetivo - ahora);
+      const dias = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const horas = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutos = Math.floor((diff / (1000 * 60)) % 60);
+
+      document.getElementById("dias").textContent = dias;
+      document.getElementById("horas").textContent = horas;
+      document.getElementById("minutos").textContent = minutos;
+    }
+
+    actualizarContador();
+    setInterval(actualizarContador, 30000);
+
+    for (let i = 0; i < 18; i++) {
+      const copo = document.createElement("div");
+      copo.className = "nieve";
+      copo.textContent = "❄";
+      copo.style.left = `${Math.random() * 100}vw`;
+      copo.style.fontSize = `${12 + Math.random() * 14}px`;
+      copo.style.animationDuration = `${7 + Math.random() * 8}s`;
+      copo.style.animationDelay = `${Math.random() * 6}s`;
+      document.body.appendChild(copo);
+    }
+  </script>
+</body>
+</html>
