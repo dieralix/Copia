@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Todo lo que no te he dicho</title>
+  <title>Todo lo que no te he dicho ❤️</title>
   <style>
     :root {
       --bg: #f7f1e5;
@@ -139,8 +139,21 @@
 
     .dedicatoria {
       color: #6d5f57;
-      margin: 6px 0 20px;
+      margin: 6px 0 12px;
       font-size: 1rem;
+    }
+
+    .descripcion-calendario {
+      max-width: 520px;
+      margin: 0 auto 22px;
+      padding: 14px 18px;
+      background: #fffdf9;
+      border: 1px solid #e6d8c5;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #4a403a;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
     }
 
     .contador {
@@ -234,16 +247,6 @@
       border-color: #d8c7b0;
     }
 
-    .casilla.estilo-extra {
-      background: linear-gradient(150deg, #e7c263, var(--dorado));
-      color: #fff;
-      grid-column: span 2;
-      aspect-ratio: auto;
-      min-height: 95px;
-      justify-content: center;
-      gap: 4px;
-    }
-
     .puerta-arco {
       width: 28px;
       height: 12px;
@@ -335,7 +338,7 @@
 
   <section id="portada">
     <h1 class="titulo-principal">Todo lo que<br>no te he dicho</h1>
-    <p class="subtitulo-portada">Para Katan</p>
+    <p class="subtitulo-portada">Para Katan · 25 días, 25 cartas</p>
 
     <div class="sobre-box">
       <div class="sello">💌</div>
@@ -348,13 +351,17 @@
     <h1 class="titulo-principal">Todo lo que<br>no te he dicho</h1>
     <p class="dedicatoria">Un regalo de Ali para Katan</p>
 
+    <div class="descripcion-calendario">
+      <strong>25 días · 25 cartas</strong> desde Enero 2025 hasta Enero 2027. Toca cualquiera para ver su contenido cuando quieras.
+    </div>
+
     <div class="contador" id="contador">
       <div class="tiempo-item"><span id="dias">--</span><small>días</small></div>
       <div class="tiempo-item"><span id="horas">--</span><small>horas</small></div>
       <div class="tiempo-item"><span id="minutos">--</span><small>minutos</small></div>
     </div>
 
-    <div class="etiqueta-mes">19 Meses + 1 Carta</div>
+    <div class="etiqueta-mes">25 Días · 25 Cartas</div>
 
     <div class="grid-cartas" id="grid-cartas"></div>
   </main>
@@ -368,27 +375,33 @@
   </div>
 
   <script>
+    // Pon el nombre exacto de cada imagen en "imagen:", por ejemplo: "carta-1.png"
     const cartas = [
-      { num: 1, etiqueta: "Mayo 2025", imagen: "carta-1.png" },
-      { num: 2, etiqueta: "Junio 2025", imagen: "carta-2.png" },
-      { num: 3, etiqueta: "Julio 2025", imagen: "carta-5.png" },
-      { num: 4, etiqueta: "Agosto 2025", imagen: "carta-6.png" },
-      { num: 5, etiqueta: "Septiembre 2025", imagen: "carta-7.png" },
-      { num: 6, etiqueta: "Mes 6", imagen: "" },
-      { num: 7, etiqueta: "Mes 7", imagen: "" },
-      { num: 8, etiqueta: "Mes 8", imagen: "" },
-      { num: 9, etiqueta: "Mes 9", imagen: "" },
-      { num: 10, etiqueta: "Mes 10", imagen: "" },
-      { num: 11, etiqueta: "Mes 11", imagen: "" },
-      { num: 12, etiqueta: "Mes 12", imagen: "" },
-      { num: 13, etiqueta: "Mes 13", imagen: "" },
-      { num: 14, etiqueta: "Mes 14", imagen: "" },
-      { num: 15, etiqueta: "Mes 15", imagen: "" },
-      { num: 16, etiqueta: "Mes 16", imagen: "" },
-      { num: 17, etiqueta: "Mes 17", imagen: "" },
-      { num: 18, etiqueta: "Mes 18", imagen: "" },
-      { num: 19, etiqueta: "Mes 19", imagen: "" },
-      { num: "✨", etiqueta: "El año que viene", imagen: "", extra: true }
+      { id: "c1", num: 1, etiqueta: "Enero 2025", imagen: "" },
+      { id: "c2", num: 2, etiqueta: "Febrero 2025", imagen: "" },
+      { id: "c3", num: 3, etiqueta: "Marzo 2025", imagen: "" },
+      { id: "c4", num: 4, etiqueta: "Abril 2025", imagen: "" },
+      { id: "c5", num: 5, etiqueta: "Mayo 2025", imagen: "carta-1.png" },
+      { id: "c6", num: 6, etiqueta: "Junio 2025", imagen: "carta-2.png" },
+      { id: "c7", num: 7, etiqueta: "Julio 2025", imagen: "carta-5.png" },
+      { id: "c8", num: 8, etiqueta: "Agosto 2025", imagen: "carta-6.png" },
+      { id: "c9", num: 9, etiqueta: "Septiembre 2025", imagen: "carta-7.png" },
+      { id: "c10", num: 10, etiqueta: "Octubre 2025", imagen: "" },
+      { id: "c11", num: 11, etiqueta: "Noviembre 2025", imagen: "" },
+      { id: "c12", num: 12, etiqueta: "Diciembre 2025", imagen: "" },
+      { id: "c13", num: 13, etiqueta: "Enero 2026", imagen: "" },
+      { id: "c14", num: 14, etiqueta: "Febrero 2026", imagen: "" },
+      { id: "c15", num: 15, etiqueta: "Marzo 2026", imagen: "" },
+      { id: "c16", num: 16, etiqueta: "Abril 2026", imagen: "" },
+      { id: "c17", num: 17, etiqueta: "Mayo 2026", imagen: "" },
+      { id: "c18", num: 18, etiqueta: "Junio 2026", imagen: "" },
+      { id: "c19", num: 19, etiqueta: "Julio 2026", imagen: "" },
+      { id: "c20", num: 20, etiqueta: "Agosto 2026", imagen: "" },
+      { id: "c21", num: 21, etiqueta: "Septiembre 2026", imagen: "" },
+      { id: "c22", num: 22, etiqueta: "Octubre 2026", imagen: "" },
+      { id: "c23", num: 23, etiqueta: "Noviembre 2026", imagen: "" },
+      { id: "c24", num: 24, etiqueta: "Diciembre 2026", imagen: "" },
+      { id: "c25", num: 25, etiqueta: "Enero 2027", imagen: "" }
     ];
 
     const estilos = ["estilo-rojo", "estilo-verde", "estilo-crema"];
@@ -397,11 +410,13 @@
     cartas.forEach((carta, index) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `casilla ${carta.extra ? "estilo-extra" : estilos[index % estilos.length]}`;
-      btn.innerHTML = carta.extra
-        ? `<span class="num-carta">${carta.num}</span><span class="sub-carta">${carta.etiqueta}</span>`
-        : `<span class="puerta-arco"></span><span class="num-carta">${carta.num}</span><span class="sub-carta">${carta.etiqueta}</span>`;
-      btn.onclick = () => abrirModal(carta);
+      btn.className = `casilla ${estilos[index % estilos.length]}`;
+      btn.innerHTML = `
+        <span class="puerta-arco"></span>
+        <span class="num-carta">${carta.num}</span>
+        <span class="sub-carta">${carta.etiqueta}</span>
+      `;
+      btn.onclick = () => abrirCarta(carta);
       grid.appendChild(btn);
     });
 
@@ -413,11 +428,10 @@
       }, 350);
     }
 
-    function abrirModal(carta) {
-      document.getElementById("modal-titulo").textContent =
-        carta.extra ? carta.etiqueta : `Carta ${carta.num} · ${carta.etiqueta}`;
-
+    function abrirCarta(carta) {
+      document.getElementById("modal-titulo").textContent = `Carta ${carta.num} · ${carta.etiqueta}`;
       const cuerpo = document.getElementById("modal-cuerpo");
+
       if (carta.imagen) {
         cuerpo.innerHTML = `<img class="imagen-carta" src="${carta.imagen}" alt="${carta.etiqueta}" />`;
       } else {
